@@ -5,6 +5,7 @@ import GitHubIcon from '@mui/icons-material/GitHub';
 import TwitterIcon from '@mui/icons-material/Twitter';
 import LinkedinIcon from '@mui/icons-material/LinkedIn';
 import EmailIcon from '@mui/icons-material/Email';
+import ContactPageIcon from '@mui/icons-material/ContactPage';
 import {Box, IconButton, Link, Tooltip} from "@mui/material";
 
 export default function () {
@@ -35,6 +36,7 @@ export default function () {
                     flex-direction: row;
                     flex-wrap: wrap;
                     justify-content: center;
+                    margin-bottom: 16pt;
                   }
                 `}</style>
 
@@ -45,6 +47,7 @@ export default function () {
                 />
 
                 <div className="social">
+                    <SocialLinkButton tooltip="CV" href="/cv.pdf"><ContactPageIcon fontSize="large"/></SocialLinkButton>
                     <SocialLinkButton tooltip="GitHub" href="https://github.com/vganin"><GitHubIcon fontSize="large"/></SocialLinkButton>
                     <SocialLinkButton tooltip="Twitter" href="https://twitter.com/vsga_dev"><TwitterIcon fontSize="large"/></SocialLinkButton>
                     <SocialLinkButton tooltip="Linkedin" href="https://linkedin.com/in/vganin/"><LinkedinIcon fontSize="large"/></SocialLinkButton>
