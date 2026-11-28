@@ -41,7 +41,7 @@ Dependabot (`.github/dependabot.yml`) bumps image tags in `docker-infra/home/doc
 - **Host-network services**: `plex` and `beszel-agent` use `network_mode: host`; Caddy reaches Plex via `host.docker.internal:32400` (`extra_hosts: host-gateway`).
 - **SSO**: Authentik (`authentik-server`, `authentik-worker`, `authentik-postgresql`) at `auth.vsevolodganin.com`. Configuration is declarative via blueprints in `authentik-blueprints/` (mounted to `/blueprints/custom`): `home.yaml` holds providers/applications/outpost, `recovery.yaml` a password-recovery flow with email verification (uses the SMTP secret). Every web UI except Plex and Obsidian LiveSync is behind it, in one of two ways:
   - **forward_auth** (Navidrome, Dozzle, Beets, qBittorrent, Lidarr, slskd, pyLoad, File Browser): a proxy provider + application in `home.yaml`, the provider added to the embedded outpost, and a Caddy `route` that strips `Remote-*`, proxies `/outpost.goauthentik.io/*`, and runs `forward_auth` (copying `X-Authentik-Username>Remote-User`). Each app's own login is off or trusts the header: Navidrome `ExtAuth` over a **unix socket** (`navidrome-socket` volume; `/rest/*` and `/share/*` bypass SSO), Dozzle `forward-proxy`, File Browser `auth.method=proxy` (in its DB), Lidarr `LIDARR__AUTH__METHOD=External` (`/api/*`, `/feed/*` bypass SSO, API-key protected), slskd `--no-auth`, qBittorrent subnet whitelist (in its conf), pyLoad `webui.autologin`. Apps with header trust or no auth are reachable unauthenticated from inside the Docker network.
-  - **Native OIDC** (Beszel, Open WebUI): an OAuth2 provider + application in `home.yaml`. The client secret lives in `secrets/<app>/oidc-client-secret`, is mounted as a Compose secret into the app and into both Authentik containers, and the blueprint reads it with `!File /run/secrets/<app>-oidc-client-secret`. Beszel's OAuth client is configured in the PocketBase UI (`/_/`); Open WebUI reads it from env (the secret via a `command:` wrapper).
+  - **Native OIDC** (Beszel, Open WebUI): an OAuth2 provider + application in `home.yaml`. The client secret lives in `${SECRETS_PATH}/<app>/oidc-client-secret`, is mounted as a Compose secret into the app and into both Authentik containers, and the blueprint reads it with `!File /run/secrets/<app>-oidc-client-secret`. Beszel's OAuth client is configured in the PocketBase UI (`/_/`); Open WebUI reads it from env (the secret via a `command:` wrapper).
 - **Caddyfile reloads**: it is a single-file bind mount, so after `git pull` the container still sees the old file until `docker compose restart caddy` (the deploy workflow does this when the file changed).
 - **Music pipeline**: lidarr / slskd / qBittorrent / pyload download into `${HDD_PATH}/downloads/*`; `beets-flask` imports into `${HDD_PATH}/musick` using `beets.yaml` (custom plugins in `beetsplug/`, extra pip deps in `beets-flask-requirements.txt`, apt deps in `beets-flask-startup.sh`); Navidrome serves `musick` read-only with its scanner disabled — beets' `subsonicupdate` plugin triggers rescans.
 - **Config vs. state**: config files tracked in this repo are bind-mounted read-only (`./x:/path:ro`); all mutable state lives under `${APP_DATA_PATH}/<service>/`, media under `${HDD_PATH}`.
@@ -49,16 +49,18 @@ Dependabot (`.github/dependabot.yml`) bumps image tags in `docker-infra/home/doc
 
 ## Required untracked files (home)
 
-These are gitignored and must exist on the host for `docker compose` to work (all vars use `${VAR:?error}`, so missing ones fail fast):
+These must exist on the host for `docker compose` to work (all vars use `${VAR:?error}`, so missing ones fail fast):
 
-- `docker-infra/home/.env`: `HDD_PATH`, `APP_DATA_PATH`, `ND_LASTFM_APIKEY`, `ND_LASTFM_SECRET`, `OBSIDIAN_COUCHDB_USER`, `OBSIDIAN_COUCHDB_PASSWORD`
-- `docker-infra/home/secrets/`:
+- `docker-infra/home/.env` (gitignored; copy from `.env.example`): `HDD_PATH`, `APP_DATA_PATH`, `SECRETS_PATH`, `OBSIDIAN_COUCHDB_USER`. Non-secret values only; keep `.env.example` in sync when adding a var
+- `${SECRETS_PATH}/` (outside the repo, so `git clean`/re-clone can't touch it):
   - `ddns/api-key`
   - `beets/secret-config.yaml` (included by `beets.yaml`; holds `fetchart.fanarttv_key`, `fetchart.lastfm_key`, `subsonic.user/pass/auth`)
   - `authentik/secret-key`, `authentik/postgres-password`, `authentik/smtp-password`
   - `authentik/bootstrap.env` (optional; initial admin bootstrap)
   - `beszel/oidc-client-secret`, `open-webui/oidc-client-secret` (OIDC client secrets, e.g. `openssl rand -hex 32`)
+  - `navidrome/lastfm-apikey`, `navidrome/lastfm-secret`
+  - `obsidian-livesync/couchdb-password`
 
-Secrets are passed as Compose `secrets` and read from `/run/secrets/...` (Authentik uses `file://` env values) — follow that pattern rather than putting secrets in `.env` or tracked files.
+Secrets are passed as Compose `secrets` and read from `/run/secrets/...` (Authentik uses `file://` env values; images with no `*_FILE` support, i.e. Open WebUI, Navidrome and CouchDB, get a `sh -c 'export X="$$(cat /run/secrets/...)" && exec <original entrypoint/cmd>'` wrapper, which must be updated if an image bump changes its entrypoint) — follow that pattern rather than putting secrets in `.env` or tracked files.
 
-Files under `secrets/` must be group-readable by `vsga` (dirs `2770`, files `660`/`770`), not `600`: the CI deploy SSHes in as a different user in the `vsga` group, and files the compose client reads itself (e.g. `env_file: secrets/authentik/bootstrap.env`) otherwise fail with "permission denied".
+Files under `${SECRETS_PATH}` are owned `vsga:vsga`, dirs `2750`, files `640` (owner read/write, group read-only, others nothing). Group read is required, not optional: the CI deploy SSHes in as `github-actions-deploy` (in the `vsga` group), and files the compose client reads itself (e.g. `env_file: ${SECRETS_PATH}/authentik/bootstrap.env`) otherwise fail with "permission denied".

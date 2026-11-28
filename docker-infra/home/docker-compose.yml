@@ -21,7 +21,7 @@ services:
       - SYS_RAWIO
     volumes:
       - ${APP_DATA_PATH:?error}/beszel/socket:/beszel_socket
-      - /media/hell:/extra-filesystems/sda1__hell:ro
+      - ${HDD_PATH:?error}:/extra-filesystems/sda1:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       LISTEN: /beszel_socket/beszel.sock
@@ -49,15 +49,20 @@ services:
   navidrome:
     image: deluan/navidrome:0.64.2
     restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - export ND_LASTFM_APIKEY="$$(cat /run/secrets/navidrome-lastfm-apikey)" ND_LASTFM_SECRET="$$(cat /run/secrets/navidrome-lastfm-secret)" && exec /app/navidrome
     environment:
       ND_CONFIGFILE: /data/navidrome.toml
-      ND_LASTFM_APIKEY: ${ND_LASTFM_APIKEY:?error}
-      ND_LASTFM_SECRET: ${ND_LASTFM_SECRET:?error}
     volumes:
       - navidrome-socket:/run/navidrome
       - ${APP_DATA_PATH:?error}/navidrome/data:/data
       - ${HDD_PATH:?error}/musick:/music:ro
       - ./navidrome.toml:/data/navidrome.toml:ro
+    secrets:
+      - navidrome-lastfm-apikey
+      - navidrome-lastfm-secret
 
   plex:
     image: plexinc/pms-docker:1.43.5.11079-b3b13e506
@@ -207,13 +212,20 @@ services:
   obsidian-livesync:
     image: oleduc/docker-obsidian-livesync-couchdb:1.0.3
     restart: unless-stopped
+    entrypoint:
+      - tini
+      - --
+      - /bin/sh
+      - -c
+      - export COUCHDB_PASSWORD="$$(cat /run/secrets/obsidian-couchdb-password)" && exec /docker-entrypoint.sh /opt/couchdb/bin/couchdb
     environment:
       SERVER_DOMAIN: obsidian.vsevolodganin.com
       COUCHDB_USER: ${OBSIDIAN_COUCHDB_USER:?error}
-      COUCHDB_PASSWORD: ${OBSIDIAN_COUCHDB_PASSWORD:?error}
       COUCHDB_DATABASE: obsidian
     volumes:
       - ${APP_DATA_PATH:?error}/obsidian-livesync/data:/opt/couchdb/data
+    secrets:
+      - obsidian-couchdb-password
 
   dozzle:
     image: amir20/dozzle:v11.5.0
@@ -262,7 +274,7 @@ services:
       AUTHENTIK_EMAIL__PASSWORD: file:///run/secrets/authentik-smtp-password
       AUTHENTIK_EMAIL__FROM: Auth <no-reply-auth@vsevolodganin.com>
     env_file:
-      - path: ./secrets/authentik/bootstrap.env
+      - path: ${SECRETS_PATH:?error}/authentik/bootstrap.env
         required: false
     volumes:
       - ${APP_DATA_PATH:?error}/authentik/data:/data
@@ -296,7 +308,7 @@ services:
       AUTHENTIK_EMAIL__PASSWORD: file:///run/secrets/authentik-smtp-password
       AUTHENTIK_EMAIL__FROM: Auth <no-reply-auth@vsevolodganin.com>
     env_file:
-      - path: ./secrets/authentik/bootstrap.env
+      - path: ${SECRETS_PATH:?error}/authentik/bootstrap.env
         required: false
     volumes:
       - ${APP_DATA_PATH:?error}/authentik/data:/data
@@ -330,16 +342,22 @@ volumes:
 
 secrets:
   ddns-api-key:
-    file: ./secrets/ddns/api-key
+    file: ${SECRETS_PATH:?error}/ddns/api-key
   beets-secret-config:
-    file: ./secrets/beets/secret-config.yaml
+    file: ${SECRETS_PATH:?error}/beets/secret-config.yaml
   authentik-secret-key:
-    file: ./secrets/authentik/secret-key
+    file: ${SECRETS_PATH:?error}/authentik/secret-key
   authentik-postgres-password:
-    file: ./secrets/authentik/postgres-password
+    file: ${SECRETS_PATH:?error}/authentik/postgres-password
   authentik-smtp-password:
-    file: ./secrets/authentik/smtp-password
+    file: ${SECRETS_PATH:?error}/authentik/smtp-password
   beszel-oidc-client-secret:
-    file: ./secrets/beszel/oidc-client-secret
+    file: ${SECRETS_PATH:?error}/beszel/oidc-client-secret
   open-webui-oidc-client-secret:
-    file: ./secrets/open-webui/oidc-client-secret
+    file: ${SECRETS_PATH:?error}/open-webui/oidc-client-secret
+  navidrome-lastfm-apikey:
+    file: ${SECRETS_PATH:?error}/navidrome/lastfm-apikey
+  navidrome-lastfm-secret:
+    file: ${SECRETS_PATH:?error}/navidrome/lastfm-secret
+  obsidian-couchdb-password:
+    file: ${SECRETS_PATH:?error}/obsidian-livesync/couchdb-password
