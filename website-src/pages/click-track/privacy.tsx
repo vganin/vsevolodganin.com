@@ -4,15 +4,8 @@ import {Box, Divider, Link, Typography} from "@mui/material";
 
 export default function () {
     return (
-        <Box display="flex" flexDirection="column" alignItems="center">
-            <Box
-                display="flex"
-                flexDirection="column"
-                alignItems="center"
-                gap="32pt"
-                margin="32pt"
-                maxWidth="800px"
-            >
+        <Box sx={{display: "flex", flexDirection: "column", alignItems: "center"}}>
+            <Box sx={{display: "flex", flexDirection: "column", alignItems: "center", gap: "32pt", margin: "32pt", maxWidth: "800px"}}>
                 <Head>
                     <title>Click Track Privacy Policy</title>
                 </Head>
@@ -23,7 +16,7 @@ export default function () {
                     Privacy Policy
                 </Typography>
                 <Divider style={{width: "90%"}}/>
-                <Typography variant="body1">
+                <Typography variant="body1" component="div">
                     Vsevolod Ganin built the Click Track app as a Free app. This SERVICE is provided by Vsevolod Ganin at no cost and is intended for use as is.
 
                     This page is used to inform visitors regarding my policies with the collection, use, and disclosure of Personal Information if anyone decided to use my Service.
