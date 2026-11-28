@@ -34,4 +34,5 @@ jobs:
           host: ${{ secrets.CLOUD_SSH_ENDPOINT }}
           username: ${{ secrets.CLOUD_SSH_USER }}
           key: ${{ secrets.CLOUD_SSH_KEY }}
+          command_timeout: 30m
           script: deploy
