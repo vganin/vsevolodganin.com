@@ -29,7 +29,11 @@ docker run --rm -v "$PWD/docker-infra/home/Caddyfile:/etc/caddy/Caddyfile:ro" ca
 
 ## Deployment
 
-`.github/workflows/deploy.yml` deploys only the **home** stack on every push to `main`: it SSHes into the home server, runs `git pull` in `/home/vsga/vsevolodganin.com/docker-infra/home`, then pulls and recreates **only the services already running** (`docker compose ps --services --status running`). So a newly added service is not started by CI; it has to be brought up manually on the host once. One-shot containers (`restart: "no"`, e.g. `vuetorrent-updater`, which clones/pulls the VueTorrent WebUI into `${APP_DATA_PATH}/vuetorrent`) are never "running", so CI never re-runs them either. The cloud stack is deployed by hand.
+`.github/workflows/deploy.yml` deploys both stacks on every push to `main`.
+
+**Cloud** (`cloud` job): SSHes in as `opc` with a dedicated key whose `authorized_keys` entry is `command="/home/opc/vsevolodganin.com/docker-infra/cloud/deploy.sh",restrict`, so the key can only run that script (the workflow's `script:` is ignored). `deploy.sh` (body wrapped in `main()` so bash parses it fully before `git pull` rewrites the file) does `git pull`, rebuilds the website, recreates changed containers, and restarts nginx if `nginx.conf` changed (single-file bind mount) or otherwise reloads it (nginx resolves `website` only at startup, so a recreated website container needs a reload). The SSH endpoint must be the host's IP, not `vsevolodganin.com`, which is proxied by Cloudflare. Secrets: `CLOUD_SSH_ENDPOINT`, `CLOUD_SSH_USER`, `CLOUD_SSH_KEY`.
+
+**Home** (`home` job): SSHes in as `github-actions-deploy` with a key whose `authorized_keys` entry is `command="/home/vsga/vsevolodganin.com/docker-infra/home/deploy.sh",restrict`. `deploy.sh` runs `git pull`, restarts Caddy if the Caddyfile changed, then pulls and recreates **only the services already running** (`docker compose ps --services --status running`). So a newly added service is not started by CI; it has to be brought up manually on the host once. One-shot containers (`restart: "no"`, e.g. `vuetorrent-updater`, which clones/pulls the VueTorrent WebUI into `${APP_DATA_PATH}/vuetorrent`) are never "running", so CI never re-runs them either.
 
 Ordering matters: the workflow restarts Caddy (if the Caddyfile changed) **before** recreating apps, so a commit that both adds an SSO route and relaxes an app's own auth never exposes the app unauthenticated. Keep such changes in one commit, or land the Caddy/Authentik side first.
 
