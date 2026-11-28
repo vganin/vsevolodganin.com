@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Infrastructure-as-config for two hosts plus a small personal website. There is no test suite or linter; "building" means validating Compose/Caddy config or building the Next.js site.
 
 - `docker-infra/home/` — the home server stack (the bulk of the repo): one `docker-compose.yml` with media, download, monitoring, AI, notes, and SSO services, fronted by Caddy.
-- `docker-infra/cloud/` — the public `vsevolodganin.com` host: builds `website-src/` and serves it behind `jonasal/nginx-certbot` (auto Let's Encrypt).
+- `docker-infra/cloud/` — the public `vsevolodganin.com` host: builds `website-src/` and serves it behind Caddy (automatic HTTPS; certs in `/var/lib/vsevolodganin.com/caddy/data`).
 - `website-src/` — Next.js 14 (pages router) + MUI site. Pages live in `pages/`, theme in `src/theme.tsx`, static assets (CV, icons) in `public/`.
 
 ## Commands
@@ -31,7 +31,7 @@ docker run --rm -v "$PWD/docker-infra/home/Caddyfile:/etc/caddy/Caddyfile:ro" ca
 
 `.github/workflows/deploy.yml` deploys both stacks on every push to `main`.
 
-**Cloud** (`cloud` job): SSHes in as `opc` with a dedicated key whose `authorized_keys` entry is `command="/home/opc/vsevolodganin.com/docker-infra/cloud/deploy.sh",restrict`, so the key can only run that script (the workflow's `script:` is ignored). `deploy.sh` (body wrapped in `main()` so bash parses it fully before `git pull` rewrites the file) does `git pull`, rebuilds the website, recreates changed containers, and restarts nginx if `nginx.conf` changed (single-file bind mount) or otherwise reloads it (nginx resolves `website` only at startup, so a recreated website container needs a reload). The SSH endpoint must be the host's IP, not `vsevolodganin.com`, which is proxied by Cloudflare. Secrets: `CLOUD_SSH_ENDPOINT`, `CLOUD_SSH_USER`, `CLOUD_SSH_KEY`.
+**Cloud** (`cloud` job): SSHes in as `opc` with a dedicated key whose `authorized_keys` entry is `command="/home/opc/vsevolodganin.com/docker-infra/cloud/deploy.sh",restrict`, so the key can only run that script (the workflow's `script:` is ignored). `deploy.sh` (body wrapped in `main()` so bash parses it fully before `git pull` rewrites the file) does `git pull`, rebuilds the website, recreates changed containers, and restarts Caddy if the cloud `Caddyfile` changed (single-file bind mount). Caddy resolves `website` per connection, so a recreated website container needs no reload. The SSH endpoint must be the host's IP, not `vsevolodganin.com`, which is proxied by Cloudflare. Secrets: `CLOUD_SSH_ENDPOINT`, `CLOUD_SSH_USER`, `CLOUD_SSH_KEY`.
 
 **Home** (`home` job): SSHes in as `github-actions-deploy` with a key whose `authorized_keys` entry is `command="/home/vsga/vsevolodganin.com/docker-infra/home/deploy.sh",restrict`. `deploy.sh` runs `git pull`, restarts Caddy if the Caddyfile changed, then pulls and recreates **only the services already running** (`docker compose ps --services --status running`). So a newly added service is not started by CI; it has to be brought up manually on the host once. One-shot containers (`restart: "no"`, e.g. `vuetorrent-updater`, which clones/pulls the VueTorrent WebUI into `${APP_DATA_PATH}/vuetorrent`) are never "running", so CI never re-runs them either.
 

@@ -4,16 +4,16 @@ services:
     build: ../../website-src
     restart: unless-stopped
 
-  nginx:
-    image: jonasal/nginx-certbot:5.0.1-nginx1.25.4-alpine
+  caddy:
+    image: caddy:2.11.9-alpine
     depends_on:
       - website
     restart: unless-stopped
-    environment:
-      CERTBOT_EMAIL: vsevolod.ganin@gmail.com
     ports:
       - 80:80
       - 443:443
+      - 443:443/udp
     volumes:
-      - ./nginx.conf:/etc/nginx/user_conf.d/default.conf:ro
-      - /var/lib/vsevolodganin.com/letsencrypt:/etc/letsencrypt
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /var/lib/vsevolodganin.com/caddy/data:/data
+      - /var/lib/vsevolodganin.com/caddy/config:/config
