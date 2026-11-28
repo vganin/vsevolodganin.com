@@ -96,7 +96,7 @@ services:
       - ${APP_DATA_PATH:?error}/vuetorrent:/vuetorrent:ro
   
   vuetorrent-updater:
-    image: alpine/git:v2.54.0
+    image: alpine/git:v2.54.1
     restart: "no"
     entrypoint:
       - /bin/sh
