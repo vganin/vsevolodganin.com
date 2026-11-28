@@ -10,3 +10,28 @@ updates:
       beszel:
         patterns:
           - "henrygd/beszel*"
+  - package-ecosystem: "docker-compose"
+    directory: "/docker-infra/cloud"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "06:00"
+  - package-ecosystem: "docker"
+    directory: "/website-src"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "06:00"
+  - package-ecosystem: "npm"
+    directory: "/website-src"
+    schedule:
+      interval: "weekly"
+      day: "saturday"
+      time: "06:00"
+    groups:
+      npm-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
