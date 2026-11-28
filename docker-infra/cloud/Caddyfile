@@ -1,0 +1,7 @@
+{
+	email vsevolod.ganin@gmail.com
+}
+
+vsevolodganin.com, www.vsevolodganin.com {
+	reverse_proxy website:3000
+}
