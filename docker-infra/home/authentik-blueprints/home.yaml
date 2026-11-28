@@ -16,6 +16,11 @@ entries:
         - email
         - username
       recovery_flow: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
+  - model: authentik_brands.brand
+    identifiers:
+      domain: authentik-default
+    attrs:
+      flow_recovery: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
 
   # Logging out of authentik does not end forward_auth sessions: the embedded
   # outpost ignores the session-end signal, so proxy sessions outlive the login.
@@ -38,10 +43,15 @@ entries:
         return True
   - model: authentik_policies.policybinding
     identifiers:
-      target: !Find [authentik_flows.flow, [slug, default-invalidation-flow]]
+      target: !Find [authentik_policies.policybindingmodel, [flow__slug, default-invalidation-flow]]
       order: 0
     attrs:
       policy: !KeyOf logout-proxy-sessions-policy
+
+  - model: authentik_core.group
+    id: family-group
+    identifiers:
+      name: Family
 
   - model: authentik_providers_proxy.proxyprovider
     id: navidrome-provider
@@ -53,12 +63,25 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: navidrome-application
     identifiers:
       slug: navidrome
     attrs:
       name: Navidrome
       provider: !KeyOf navidrome-provider
       meta_launch_url: https://music.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf navidrome-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf navidrome-application
+      order: 1
+    attrs:
+      group: !KeyOf family-group
 
   - model: authentik_providers_proxy.proxyprovider
     id: dozzle-provider
@@ -94,12 +117,19 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: beets-application
     identifiers:
       slug: beets
     attrs:
       name: Beets
       provider: !KeyOf beets-provider
       meta_launch_url: https://beets.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf beets-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
 
   - model: authentik_providers_proxy.proxyprovider
     id: pyload-provider
@@ -111,12 +141,19 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: pyload-application
     identifiers:
       slug: pyload
     attrs:
       name: pyLoad
       provider: !KeyOf pyload-provider
       meta_launch_url: https://pyload.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf pyload-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
 
   - model: authentik_providers_proxy.proxyprovider
     id: filebrowser-provider
@@ -128,12 +165,19 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: filebrowser-application
     identifiers:
       slug: filebrowser
     attrs:
       name: File Browser
       provider: !KeyOf filebrowser-provider
       meta_launch_url: https://filebrowser.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf filebrowser-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
 
   - model: authentik_providers_proxy.proxyprovider
     id: slskd-provider
@@ -145,12 +189,19 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: slskd-application
     identifiers:
       slug: slskd
     attrs:
       name: slskd
       provider: !KeyOf slskd-provider
       meta_launch_url: https://slsk.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf slskd-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
 
   - model: authentik_providers_proxy.proxyprovider
     id: qbittorrent-provider
@@ -162,12 +213,25 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: qbittorrent-application
     identifiers:
       slug: qbittorrent
     attrs:
       name: qBittorrent
       provider: !KeyOf qbittorrent-provider
       meta_launch_url: https://torrent.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf qbittorrent-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf qbittorrent-application
+      order: 1
+    attrs:
+      group: !KeyOf family-group
 
   - model: authentik_providers_oauth2.scopemapping
     id: email-verified-scope-mapping
@@ -204,12 +268,19 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: beszel-application
     identifiers:
       slug: beszel
     attrs:
       name: Beszel
       provider: !KeyOf beszel-provider
       meta_launch_url: https://beszel.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf beszel-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
 
   - model: authentik_providers_proxy.proxyprovider
     id: lidarr-provider
@@ -221,12 +292,19 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: lidarr-application
     identifiers:
       slug: lidarr
     attrs:
       name: Lidarr
       provider: !KeyOf lidarr-provider
       meta_launch_url: https://lidarr.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf lidarr-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
 
   - model: authentik_providers_oauth2.oauth2provider
     id: open-webui-provider
@@ -251,12 +329,19 @@ entries:
       authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
       invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
   - model: authentik_core.application
+    id: open-webui-application
     identifiers:
       slug: open-webui
     attrs:
       name: Open WebUI
       provider: !KeyOf open-webui-provider
       meta_launch_url: https://ai.vsevolodganin.com
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !KeyOf open-webui-application
+      order: 0
+    attrs:
+      group: !Find [authentik_core.group, [name, authentik Admins]]
 
   - model: authentik_outposts.outpost
     identifiers:
