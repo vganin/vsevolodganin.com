@@ -22,13 +22,7 @@ export default function () {
                 <title>Vsevolod Ganin</title>
             </Head>
 
-            <Box
-                display="flex"
-                flexDirection="column"
-                alignItems="center"
-                gap="16pt"
-                margin="16pt"
-            >
+            <Box sx={{display: "flex", flexDirection: "column", alignItems: "center", gap: "16pt", margin: "16pt"}}>
                 <style jsx>{`
                   .profile {
                     margin-left: auto;
@@ -57,15 +51,8 @@ export default function () {
                     <SocialLinkButton tooltip="E-mail me!" href="mailto:contact@vsevolodganin.com"><EmailIcon fontSize="large"/></SocialLinkButton>
                 </div>
 
-                <Box
-                    display="flex"
-                    flexDirection="row"
-                    flexWrap="wrap"
-                    gap="16pt"
-                    alignItems="center"
-                    justifyContent="space-around"
-                >
-                    <Box display="flex" flexDirection="row" alignItems="center" gap="16pt" flexWrap="nowrap">
+                <Box sx={{display: "flex", flexDirection: "row", flexWrap: "wrap", gap: "16pt", alignItems: "center", justifyContent: "space-around"}}>
+                    <Box sx={{display: "flex", flexDirection: "row", alignItems: "center", gap: "16pt", flexWrap: "nowrap"}}>
                         <Typography variant="h4" align="center" style={{color: "#A53030", textShadow: "1px 1px 2pt #000000", fontWeight: 600}}>
                             Click Track
                         </Typography>
