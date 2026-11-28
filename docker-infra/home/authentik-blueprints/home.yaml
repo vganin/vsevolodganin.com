@@ -22,10 +22,6 @@ entries:
     attrs:
       flow_recovery: !Find [authentik_flows.flow, [slug, default-recovery-flow]]
 
-  # Logging out of authentik does not end forward_auth sessions: the embedded
-  # outpost ignores the session-end signal, so proxy sessions outlive the login.
-  # Delete the proxy sessions tied to the login being ended (their `sid` claim
-  # is the hashed authentik session key) while the user is still logged in.
   - model: authentik_policies_expression.expressionpolicy
     id: logout-proxy-sessions-policy
     identifiers:
@@ -316,7 +312,6 @@ entries:
         - authorization_code
         - refresh_token
       client_id: open-webui
-      # Compose secret mounted on authentik-server and authentik-worker.
       client_secret: !File /run/secrets/open-webui-oidc-client-secret
       redirect_uris:
         - matching_mode: strict
