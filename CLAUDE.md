@@ -37,7 +37,7 @@ docker run --rm -v "$PWD/docker-infra/home/Caddyfile:/etc/caddy/Caddyfile:ro" ca
 
 Ordering matters: the workflow restarts Caddy (if the Caddyfile changed) **before** recreating apps, so a commit that both adds an SSO route and relaxes an app's own auth never exposes the app unauthenticated. Keep such changes in one commit, or land the Caddy/Authentik side first.
 
-Dependabot (`.github/dependabot.yml`) bumps image tags in `docker-infra/home/docker-compose.yml` weekly; Beszel images are grouped. Images are pinned to exact versions (or digests), so keep that convention when adding services.
+Dependabot (`.github/dependabot.yml`) bumps image tags weekly in `docker-infra/home/docker-compose.yml` (Beszel images grouped), `docker-infra/cloud/docker-compose.yml` (Caddy) and the `website-src/Dockerfile` base image, plus the website's npm packages (minor/patch grouped into one PR, majors separate). Images are pinned to exact versions (or digests), so keep that convention when adding services.
 
 ## Home stack architecture
 
