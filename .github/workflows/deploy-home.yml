@@ -1,0 +1,31 @@
+name: Deploy home
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docker-infra/home/**'
+      - '.github/workflows/deploy-home.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-home
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: SSH and deploy
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.HOME_SSH_ENDPOINT }}
+          port: ${{ secrets.HOME_SSH_PORT }}
+          username: ${{ secrets.HOME_SSH_USER }}
+          key: ${{ secrets.HOME_SSH_KEY }}
+          script: deploy
