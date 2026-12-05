@@ -157,7 +157,7 @@ services:
       - ${HDD_PATH:?error}/downloads/slskd:/app/downloads
 
   pyload:
-    image: lscr.io/linuxserver/pyload-ng@sha256:f522d752f20b7a530c9d6c1ca1b1d19b3142ecff130abb4db02d80e57586ca28
+    image: lscr.io/linuxserver/pyload-ng@sha256:0cdd8b3df9093ccd11de2f3737a9cb19746a8888717ba00afcbbfc09f11731f7
     restart: unless-stopped
     environment:
       - PUID=1000
