@@ -19,7 +19,6 @@ main() {
   fi
 
   sudo -n docker image prune -af
-  sudo -n docker builder prune -af --filter until=168h
   sudo -n docker volume prune -af
 }
 
