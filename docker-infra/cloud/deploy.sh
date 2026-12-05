@@ -18,7 +18,8 @@ main() {
     sudo -n docker compose restart caddy
   fi
 
-  sudo -n docker image prune -f
+  sudo -n docker image prune -af
+  sudo -n docker builder prune -af --filter until=168h
 }
 
 main "$@"

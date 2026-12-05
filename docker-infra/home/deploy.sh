@@ -18,6 +18,8 @@ main() {
   fi
   docker compose pull $services
   docker compose up -d --build --no-deps --remove-orphans $services
+
+  docker image prune -af
 }
 
 main "$@"
