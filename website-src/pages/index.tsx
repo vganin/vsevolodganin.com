@@ -284,7 +284,7 @@ export default function Home() {
                 </Stack>
 
                 <Typography component="footer" variant="caption" color="text.secondary" sx={{mt: 8, opacity: 0.7}}>
-                    © {new Date().getFullYear()} {name}
+                    © {name}
                 </Typography>
             </Box>
         </>

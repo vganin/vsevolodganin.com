@@ -1,7 +1,4 @@
 import {createTheme} from '@mui/material/styles';
-import {Inter} from 'next/font/google';
-
-const inter = Inter({subsets: ['latin', 'cyrillic'], display: 'swap'});
 
 const accent = '#E2645E';
 const brand = '#A53030';
@@ -29,7 +26,7 @@ const theme = createTheme({
         divider: 'rgba(255, 255, 255, 0.08)',
     },
     typography: {
-        fontFamily: inter.style.fontFamily,
+        fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
         h1: {fontWeight: 700, letterSpacing: '-0.03em'},
         h2: {fontWeight: 700, letterSpacing: '-0.02em'},
         h3: {fontWeight: 600, letterSpacing: '-0.02em'},
