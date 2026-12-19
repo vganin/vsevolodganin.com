@@ -167,7 +167,7 @@ services:
       - ${HDD_PATH:?error}/downloads/pyload:/downloads
 
   ollama:
-    image: ollama/ollama:0.40.19
+    image: ollama/ollama:0.40.21
     restart: unless-stopped
     devices:
       - /dev/dri:/dev/dri
