@@ -6,17 +6,20 @@ main() {
 
   git pull --ff-only origin main
 
-  local conf_changed=0
-  if ! sudo -n docker compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile; then
-    conf_changed=1
-  fi
-
   sudo -n docker compose pull caddy
   sudo -n docker compose up -d --build --remove-orphans
 
-  if [ "$conf_changed" = 1 ]; then
-    sudo -n docker compose restart caddy
-  fi
+  local attempt
+  for attempt in {1..10}; do
+    if sudo -n docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile; then
+      break
+    fi
+    if [ "$attempt" = 10 ]; then
+      echo "Caddy reload failed" >&2
+      exit 1
+    fi
+    sleep 1
+  done
 
   sudo -n docker image prune -af
   sudo -n docker volume prune -af

@@ -3,5 +3,7 @@
 }
 
 vsevolodganin.com, www.vsevolodganin.com {
-	reverse_proxy website:3000
+	reverse_proxy website:3000 {
+		lb_try_duration 30s
+	}
 }
