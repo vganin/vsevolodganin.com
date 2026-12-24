@@ -8,7 +8,7 @@ Infrastructure-as-config for two hosts plus a small personal website. There is n
 
 - `docker-infra/home/` — the home server stack (the bulk of the repo): one `docker-compose.yml` with media, download, monitoring, AI, notes, and SSO services, fronted by Caddy.
 - `docker-infra/cloud/` — the public `vsevolodganin.com` host: builds `website-src/` and serves it behind Caddy (automatic HTTPS; certs in `/var/lib/vsevolodganin.com/caddy/data`).
-- `website-src/` — Next.js 14 (pages router) + MUI site. Pages live in `pages/`, theme in `src/theme.tsx`, static assets (CV, icons) in `public/`.
+- `website-src/` — Next.js 14 (pages router) + MUI site. Pages live in `pages/`, theme in `src/theme.tsx`, static assets (CV, icons) in `public/`. `/click-track/` is the promo page of the Click Track app, with a playable demo in `src/click-track/`; its sounds and screenshots in `public/click-track/` are copies from the app. `/click-track/privacy/` is linked from the app and both stores, so its address must not change.
 
 ## Commands
 

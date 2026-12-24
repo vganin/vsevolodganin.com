@@ -1,7 +1,7 @@
 import React from "react";
 import Head from 'next/head';
 import {keyframes} from "@emotion/react";
-import {Box, Button, Chip, IconButton, Link, Stack, Tooltip, Typography} from "@mui/material";
+import {Box, Button, IconButton, Link, Stack, Tooltip, Typography} from "@mui/material";
 import GitHubIcon from '@mui/icons-material/GitHub';
 import XIcon from '@mui/icons-material/X';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
@@ -11,6 +11,7 @@ import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import TvIcon from '@mui/icons-material/Tv';
 import LibraryMusicIcon from '@mui/icons-material/LibraryMusic';
 import LayersIcon from '@mui/icons-material/Layers';
+import {appStoreUrl, googlePlayUrl, StoreBadge} from "../src/StoreBadge";
 
 const siteUrl = "https://vsevolodganin.com";
 const name = "Vsevolod Ganin";
@@ -43,27 +44,7 @@ const appear = (delayMs: number) => ({
     "@media (prefers-reduced-motion: reduce)": {animation: "none"},
 });
 
-function StoreBadge(props: { href: string; src: string; alt: string }) {
-    return (
-        <Box
-            component="a"
-            href={props.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={{
-                display: "inline-flex",
-                borderRadius: "8px",
-                transition: "transform 150ms, opacity 150ms",
-                "&:hover": {transform: "translateY(-1px)", opacity: 0.9},
-                "&:focus-visible": {outline: "2px solid", outlineColor: "primary.main", outlineOffset: "3px"},
-            }}
-        >
-            <Box component="img" src={props.src} alt={props.alt} sx={{height: 44, width: "auto", display: "block"}}/>
-        </Box>
-    );
-}
-
-function ProjectCard(props: React.PropsWithChildren<{ icon: string | React.ReactNode; pixelated?: boolean; title: string; description: string; source: string }>) {
+function ProjectCard(props: React.PropsWithChildren<{ icon: string | React.ReactNode; pixelated?: boolean; title: string; page?: string; description: string; source: string }>) {
     return (
         <Box
             component="article"
@@ -118,7 +99,8 @@ function ProjectCard(props: React.PropsWithChildren<{ icon: string | React.React
                     {props.children}
                 </Stack>
             )}
-            <Typography variant="body2" sx={{mt: 2}}>
+            <Typography variant="body2" component="div" sx={{mt: 2, display: "flex", flexWrap: "wrap", columnGap: 3, rowGap: 1}}>
+                {props.page && <Link href={props.page} underline="hover">See how it works →</Link>}
                 <Link href={props.source} target="_blank" rel="noopener noreferrer" underline="hover">
                     Source on GitHub →
                 </Link>
@@ -221,19 +203,16 @@ export default function Home() {
                             <ProjectCard
                                 icon="/click-track-icon.svg"
                                 title="Click Track"
-                                description="A free metronome for Android, with iOS on the way. Build click tracks from cues, each with its own tempo, time signature and subdivisions."
+                                page="/click-track/"
+                                description="A free metronome for Android and iOS that follows your song. Build click tracks from cues, each with its own tempo, time signature and subdivisions."
                                 source="https://github.com/vganin/click-track"
                             >
                                 <StoreBadge
-                                    href="https://play.google.com/store/apps/details?id=com.vsevolodganin.clicktrack&utm_source=vsevolodganin.com"
+                                    href={googlePlayUrl}
                                     src="/google-play-badge.svg"
                                     alt="Get it on Google Play"
                                 />
-                                <Chip
-                                    label="iOS coming soon"
-                                    variant="outlined"
-                                    sx={{alignSelf: "center", color: "text.secondary", borderColor: "divider"}}
-                                />
+                                <StoreBadge href={appStoreUrl} src="/app-store-badge.svg" alt="Download on the App Store"/>
                             </ProjectCard>
                         </Stack>
                     </Box>
