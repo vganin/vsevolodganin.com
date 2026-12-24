@@ -141,8 +141,9 @@ const sections: Section[] = [
         title: "Age",
         content: (
             <p>
-                Click Track is a tool for musicians, and people of any age can use it. It isn’t made specially for children. The app doesn’t ask how old you are, so it sends the
-                same technical data for everyone, as described in “What the app sends”.
+                Click Track is for musicians of all ages, including children under 13. The app doesn’t ask how old you are, so it collects the same data from children as from
+                everyone else: the crash, error and session data described in “What the app sends”. It goes to Google through Firebase Crashlytics and is used only to find
+                and fix problems.
             </p>
         ),
     },
