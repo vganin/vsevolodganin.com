@@ -217,6 +217,71 @@ services:
     secrets:
       - obsidian-couchdb-password
 
+  immich-postgresql:
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0
+    restart: unless-stopped
+    shm_size: 128mb
+    environment:
+      POSTGRES_DB: immich
+      POSTGRES_USER: immich
+      POSTGRES_PASSWORD_FILE: /run/secrets/immich-postgres-password
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - ${APP_DATA_PATH:?error}/immich/postgresql:/var/lib/postgresql/data
+    secrets:
+      - immich-postgres-password
+
+  immich-redis:
+    image: valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli ping | grep -q PONG"]
+      interval: 30s
+      retries: 5
+      start_period: 20s
+      timeout: 5s
+
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
+    restart: unless-stopped
+    volumes:
+      - ${APP_DATA_PATH:?error}/immich/model-cache:/cache
+
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:v4.0.1
+    restart: unless-stopped
+    command:
+      - export IMMICH_CONFIG_OAUTH_CLIENT_SECRET="$$(cat /run/secrets/immich-oidc-client-secret)" && exec start.sh
+    environment:
+      DB_HOSTNAME: immich-postgresql
+      DB_DATABASE_NAME: immich
+      DB_USERNAME: immich
+      DB_PASSWORD_FILE: /run/secrets/immich-postgres-password
+      REDIS_HOSTNAME: immich-redis
+      IMMICH_ALLOW_SETUP: "false"
+      IMMICH_CONFIG_MACHINE_LEARNING_URLS: http://immich-machine-learning:3003
+      IMMICH_CONFIG_SERVER_EXTERNAL_DOMAIN: https://photos.vsevolodganin.com
+      IMMICH_CONFIG_STORAGE_TEMPLATE_ENABLED: "true"
+      IMMICH_CONFIG_PASSWORD_LOGIN_ENABLED: "false"
+      IMMICH_CONFIG_OAUTH_ENABLED: "true"
+      IMMICH_CONFIG_OAUTH_AUTO_LAUNCH: "true"
+      IMMICH_CONFIG_OAUTH_BUTTON_TEXT: Login with Authentik
+      IMMICH_CONFIG_OAUTH_CLIENT_ID: immich
+      IMMICH_CONFIG_OAUTH_ISSUER_URL: https://auth.vsevolodganin.com/application/o/immich/
+      IMMICH_CONFIG_OAUTH_SCOPE: openid email profile immich
+    volumes:
+      - ${HDD_PATH:?error}/photos:/data
+      - ${APP_DATA_PATH:?error}/immich/cache:/cache
+      - /etc/localtime:/etc/localtime:ro
+    secrets:
+      - immich-postgres-password
+      - immich-oidc-client-secret
+    depends_on:
+      immich-postgresql:
+        condition: service_healthy
+      immich-redis:
+        condition: service_healthy
+
   dozzle:
     image: amir20/dozzle:v11.6.1
     restart: unless-stopped
@@ -275,6 +340,7 @@ services:
       - authentik-smtp-password
       - beszel-oidc-client-secret
       - open-webui-oidc-client-secret
+      - immich-oidc-client-secret
     depends_on:
       authentik-postgresql:
         condition: service_healthy
@@ -309,6 +375,7 @@ services:
       - authentik-smtp-password
       - beszel-oidc-client-secret
       - open-webui-oidc-client-secret
+      - immich-oidc-client-secret
     depends_on:
       authentik-postgresql:
         condition: service_healthy
@@ -345,6 +412,10 @@ secrets:
     file: ${SECRETS_PATH:?error}/beszel/oidc-client-secret
   open-webui-oidc-client-secret:
     file: ${SECRETS_PATH:?error}/open-webui/oidc-client-secret
+  immich-oidc-client-secret:
+    file: ${SECRETS_PATH:?error}/immich/oidc-client-secret
+  immich-postgres-password:
+    file: ${SECRETS_PATH:?error}/immich/postgres-password
   navidrome-lastfm-apikey:
     file: ${SECRETS_PATH:?error}/navidrome/lastfm-apikey
   navidrome-lastfm-secret:
