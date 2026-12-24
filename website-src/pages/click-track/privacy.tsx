@@ -6,7 +6,7 @@ const pageUrl = "https://vsevolodganin.com/click-track/privacy/";
 const pageTitle = "Click Track Privacy Policy";
 const pageDescription = "What the Click Track metronome app for Android and iOS keeps on your device, what its crash reports contain, and how long they are kept.";
 const contactEmail = "contact@vsevolodganin.com";
-const effectiveDate = {iso: "2026-12-23", text: "December 23, 2026"};
+const effectiveDate = {iso: "2026-12-24", text: "December 24, 2026"};
 
 const stripHeight = 40;
 
@@ -111,7 +111,8 @@ const sections: Section[] = [
         content: (
             <>
                 <p>
-                    Firebase keeps crash and error reports, with the identifiers in them, for 90 days. Then it starts removing them from its live and backup systems.
+                    Firebase deletes reports automatically. It keeps crash and error reports, with the identifiers in them, for 90 days, and then starts removing them from its
+                    live and backup systems. The random identifier of an installation is deleted after about nine months in which the app isn’t used.
                 </p>
                 <p>
                     Data on your device stays until you delete it or uninstall the app. Exported audio files stay after you uninstall the app on Android. On an iPhone or iPad
@@ -122,16 +123,12 @@ const sections: Section[] = [
     },
     {
         id: "your-choices",
-        title: "Your choices and deletion",
+        title: "Your choices",
         content: (
             <>
                 <p>
                     To stop the reports, uninstall the app. There is no switch for them in the app. Uninstalling also discards the random installation identifier, and a new
                     installation gets a new one.
-                </p>
-                <p>
-                    To ask for a copy of your data or for its deletion, write to {email}. Include your device model, the app version and roughly when the problem happened.
-                    Reports contain no name or account, so it may not be possible to tell which ones are yours. In that case they are still removed on the schedule above.
                 </p>
                 <p>
                     Depending on where you live, the law may give you more rights, such as objecting to the use of your data or complaining to a data protection authority.
@@ -140,12 +137,13 @@ const sections: Section[] = [
         ),
     },
     {
-        id: "children",
-        title: "Children",
+        id: "age",
+        title: "Age",
         content: (
             <p>
-                Click Track isn’t directed at children under 13, and the developer doesn’t knowingly collect their personal information. If you think a child has sent some,
-                for example by email, write to the address below and it will be deleted.
+                Click Track is for musicians of all ages, including children under 13. The app doesn’t ask how old you are, so it collects the same data from children as from
+                everyone else: the crash, error and session data described in “What the app sends”. It goes to Google through Firebase Crashlytics and is used only to find
+                and fix problems.
             </p>
         ),
     },
@@ -158,8 +156,7 @@ const sections: Section[] = [
                     When this policy changes, the new version appears on this page with a new date.
                 </p>
                 <p>
-                    For any question about privacy in Click Track, write to the developer at {email}. Your address and message are used only to answer you, and you can ask for
-                    them to be deleted.
+                    For any question about privacy in Click Track, write to the developer at {email}. Your address and message are used only to answer you.
                 </p>
             </>
         ),
