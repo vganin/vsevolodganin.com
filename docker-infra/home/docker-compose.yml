@@ -311,7 +311,7 @@ services:
       - authentik-postgres-password
 
   authentik-server:
-    image: ghcr.io/goauthentik/server:2026.11.0
+    image: ghcr.io/goauthentik/server:2026.11.1
     restart: unless-stopped
     command: server
     shm_size: 512mb
@@ -346,7 +346,7 @@ services:
         condition: service_healthy
 
   authentik-worker:
-    image: ghcr.io/goauthentik/server:2026.11.0
+    image: ghcr.io/goauthentik/server:2026.11.1
     restart: unless-stopped
     command: worker
     shm_size: 512mb
