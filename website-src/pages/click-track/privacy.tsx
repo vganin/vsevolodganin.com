@@ -1,6 +1,8 @@
 import React from "react";
 import Head from 'next/head';
-import {Box, GlobalStyles, Link, Tooltip, Typography} from "@mui/material";
+import {Box, Link, Tooltip, Typography} from "@mui/material";
+import {Footer} from "../../src/Footer";
+import {bodyText, container, focusRing, glow, glowText, heroText, heroTitle, itemTitle} from "../../src/style";
 
 const pageUrl = "https://vsevolodganin.com/click-track/privacy/";
 const pageTitle = "Click Track Privacy Policy";
@@ -8,7 +10,7 @@ const pageDescription = "What the Click Track metronome app for Android and iOS 
 const contactEmail = "contact@vsevolodganin.com";
 const effectiveDate = {iso: "2026-12-24", text: "December 24, 2026"};
 
-const stripHeight = 40;
+const stripHeight = {xs: 48, sm: 72};
 
 type Section = { id: string; title: string; content: React.ReactNode };
 
@@ -176,6 +178,7 @@ const longestSection = Math.max(...sectionLengths);
 function useReadingProgress() {
     const sectionRefs = React.useRef<(HTMLElement | null)[]>([]);
     const fillRefs = React.useRef<(HTMLElement | null)[]>([]);
+    const stripRef = React.useRef<HTMLElement | null>(null);
 
     React.useEffect(() => {
         let frame = 0;
@@ -186,6 +189,9 @@ function useReadingProgress() {
             const scrollable = document.documentElement.scrollHeight - viewport;
             const scrolled = scrollable > 0 ? Math.min(Math.max(window.scrollY / scrollable, 0), 1) : 1;
             const readingLine = scrolled * viewport;
+
+            const strip = stripRef.current;
+            strip?.toggleAttribute("data-stuck", window.scrollY > 0 && strip.getBoundingClientRect().top <= 0);
 
             sectionRefs.current.forEach((section, index) => {
                 const fill = fillRefs.current[index];
@@ -209,25 +215,26 @@ function useReadingProgress() {
         };
     }, []);
 
-    return {sectionRefs, fillRefs};
+    return {sectionRefs, fillRefs, stripRef};
 }
 
 /** The table of contents, drawn like a click track in the app: one cue per section, which fills up as you read. */
-function SectionStrip(props: { fillRefs: React.RefObject<(HTMLElement | null)[]> }) {
+function SectionStrip(props: { fillRefs: React.RefObject<(HTMLElement | null)[]>; stripRef: React.RefObject<HTMLElement | null> }) {
     return (
         <Box
+            ref={props.stripRef}
             component="nav"
             aria-label="Sections"
             sx={{
                 position: "sticky",
                 top: 0,
                 zIndex: 1,
-                mx: -3,
-                px: 3,
-                py: 1.5,
+                mt: {xs: "-48px", sm: "-72px"},
+                height: stripHeight,
+                pt: 1,
                 display: "flex",
-                gap: "4px",
-                bgcolor: "background.default",
+                gap: {xs: "3px", sm: "6px"},
+                "&[data-stuck]": {bgcolor: "#3A100E"},
             }}
         >
             {sections.map((section, index) => (
@@ -239,13 +246,12 @@ function SectionStrip(props: { fillRefs: React.RefObject<(HTMLElement | null)[]>
                         sx={{
                             flex: `${sectionLengths[index]} 1 0`,
                             minWidth: 24,
-                            height: stripHeight,
                             position: "relative",
                             overflow: "hidden",
-                            borderRadius: "6px",
+                            borderRadius: "10px 10px 0 0",
                             bgcolor: "rgba(255, 255, 255, 0.08)",
                             "&:hover": {bgcolor: "rgba(255, 255, 255, 0.16)"},
-                            "&:focus-visible": {outline: "2px solid", outlineColor: "text.primary", outlineOffset: "2px"},
+                            "&:focus-visible": {...focusRing, outlineOffset: "-3px"},
                         }}
                     >
                         <Box
@@ -254,14 +260,14 @@ function SectionStrip(props: { fillRefs: React.RefObject<(HTMLElement | null)[]>
                                 position: "absolute",
                                 inset: "auto 0 0",
                                 height: `${35 + 65 * sectionLengths[index] / longestSection}%`,
-                                bgcolor: "rgba(226, 100, 94, 0.3)",
+                                bgcolor: "rgba(255, 255, 255, 0.16)",
                             }}
                         >
                             <Box
                                 ref={(element: HTMLElement | null) => {
                                     props.fillRefs.current[index] = element;
                                 }}
-                                sx={{height: "100%", bgcolor: "primary.main", transform: "scaleX(0)", transformOrigin: "left"}}
+                                sx={{height: "100%", bgcolor: "#D9B3AF", transform: "scaleX(0)", transformOrigin: "left"}}
                             />
                         </Box>
                     </Box>
@@ -272,7 +278,7 @@ function SectionStrip(props: { fillRefs: React.RefObject<(HTMLElement | null)[]>
 }
 
 export default function Privacy() {
-    const {sectionRefs, fillRefs} = useReadingProgress();
+    const {sectionRefs, fillRefs, stripRef} = useReadingProgress();
 
     return (
         <>
@@ -286,70 +292,75 @@ export default function Privacy() {
                 <meta property="og:description" content={pageDescription}/>
             </Head>
 
-            {/* The glow scrolls away with the header, so that the sticky strip doesn't cut a rectangle out of it. */}
-            <GlobalStyles styles={{body: {backgroundAttachment: "scroll", backgroundSize: "100% 100vh", backgroundRepeat: "no-repeat"}}}/>
-
-            <Box component="main" sx={{maxWidth: 688, mx: "auto", px: 3, pt: {xs: 6, sm: 10}, pb: {xs: 10, sm: 16}}}>
-                <Box component="header" sx={{mb: {xs: 4, sm: 5}}}>
-                    <Box component="img" src="/click-track-icon.svg" alt="" width={88} height={88} sx={{display: "block", ml: "-2px", mb: 3}}/>
-                    <Typography variant="h1" sx={{fontSize: {xs: "2.5rem", sm: "3.5rem"}, lineHeight: 1.05, textWrap: "balance"}}>
-                        {pageTitle}
-                    </Typography>
-                    <Typography sx={{fontSize: {xs: "1.1875rem", sm: "1.375rem"}, lineHeight: 1.5, mt: 3, textWrap: "pretty"}}>
-                        Your click tracks, settings and sounds stay on your device. The app sends Google technical data about crashes, errors and app sessions, which is used
-                        only to fix problems. There are no accounts and no ads.
-                    </Typography>
-                    <Typography sx={{mt: 2, color: "text.secondary"}}>
-                        For the Android and iOS apps, effective <time dateTime={effectiveDate.iso}>{effectiveDate.text}</time>
-                    </Typography>
+            <Box component="main">
+                <Box component="header" sx={{background: glow, pt: {xs: 4, md: 5}, pb: {xs: 13, sm: 18}}}>
+                    <Box sx={container}>
+                        <Link href="/click-track/" color="inherit" underline="none" sx={{display: "inline-flex", alignItems: "center", gap: 1.5, borderRadius: 999, "&:focus-visible": focusRing}}>
+                            <Box component="img" src="/click-track-icon.svg" alt="" width={48} height={48}/>
+                            <Typography component="span" sx={{fontSize: "1.25rem", fontWeight: 600}}>Click Track</Typography>
+                        </Link>
+                        <Typography variant="h1" sx={{...heroTitle, mt: {xs: 6, md: 9}}}>Privacy policy</Typography>
+                        <Typography sx={{...heroText, mt: 3, maxWidth: 680}}>
+                            Your click tracks, settings and sounds stay on your device. The app sends Google technical data about crashes, errors and app sessions, which is used
+                            only to fix problems. There are no accounts and no ads.
+                        </Typography>
+                        <Typography sx={{mt: 2, color: glowText}}>
+                            For the Android and iOS apps, effective <time dateTime={effectiveDate.iso}>{effectiveDate.text}</time>
+                        </Typography>
+                    </Box>
                 </Box>
 
-                <SectionStrip fillRefs={fillRefs}/>
+                <SectionStrip fillRefs={fillRefs} stripRef={stripRef}/>
 
-                {sections.map((section, index) => (
-                    <Box
-                        key={section.id}
-                        ref={(element: HTMLElement | null) => {
-                            sectionRefs.current[index] = element;
-                        }}
-                        component="section"
-                        id={section.id}
-                        aria-labelledby={`${section.id}-heading`}
-                        sx={{
-                            pt: {xs: 5, sm: 7},
-                            scrollMarginTop: `${stripHeight}px`,
-                            fontSize: "1.0625rem",
-                            lineHeight: 1.65,
-                            color: "#C9C9D0",
-                            "& p": {m: 0, textWrap: "pretty"},
-                            "& p + p, & dl + p": {mt: 2},
-                            "& a": {overflowWrap: "anywhere"},
-                            "& dl": {my: 3},
-                            "& dl > div": {
+                <Box sx={{...container, pt: {xs: 3, md: 6}, pb: {xs: 10, md: 14}}}>
+                    {sections.map((section, index) => (
+                        <Box
+                            key={section.id}
+                            ref={(element: HTMLElement | null) => {
+                                sectionRefs.current[index] = element;
+                            }}
+                            component="section"
+                            id={section.id}
+                            aria-labelledby={`${section.id}-heading`}
+                            sx={{
+                                pt: {xs: 5, md: 8},
+                                scrollMarginTop: {xs: "40px", sm: "56px"},
                                 display: "grid",
-                                gridTemplateColumns: {xs: "1fr", sm: "176px 1fr"},
-                                columnGap: 3,
-                                rowGap: 0.5,
-                                py: 2,
-                                borderTop: "1px solid",
-                                borderColor: "divider",
-                            },
-                            "& dl > div:last-of-type": {borderBottom: "1px solid", borderBottomColor: "divider"},
-                            "& dt": {color: "text.primary", fontWeight: 600},
-                            "& dd": {m: 0},
-                        }}
-                    >
-                        <Typography
-                            id={`${section.id}-heading`}
-                            variant="h2"
-                            sx={{fontSize: {xs: "1.5rem", sm: "1.75rem"}, lineHeight: 1.25, color: "text.primary", mb: 2}}
+                                gridTemplateColumns: {xs: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 2fr)"},
+                                columnGap: 8,
+                                rowGap: 2,
+                            }}
                         >
-                            {section.title}
-                        </Typography>
-                        {section.content}
-                    </Box>
-                ))}
+                            <Typography
+                                id={`${section.id}-heading`}
+                                variant="h2"
+                                sx={{fontSize: {xs: "1.625rem", md: "1.875rem"}, lineHeight: 1.2, textWrap: "balance"}}
+                            >
+                                {section.title}
+                            </Typography>
+                            <Box
+                                sx={{
+                                    ...bodyText,
+                                    maxWidth: 640,
+                                    "& p": {m: 0},
+                                    "& p + p": {mt: 2},
+                                    "& a": {overflowWrap: "anywhere"},
+                                    "& dl": {my: 4, display: "grid", rowGap: 3},
+                                    "& dt": {...itemTitle, fontSize: "1.1875rem", color: "text.primary"},
+                                    "& dd": {m: 0, mt: 0.5},
+                                }}
+                            >
+                                {section.content}
+                            </Box>
+                        </Box>
+                    ))}
+                </Box>
             </Box>
+
+            <Footer>
+                <Link href="/click-track/" underline="hover">Click Track</Link>
+                <Link href={`mailto:${contactEmail}`} underline="hover">{contactEmail}</Link>
+            </Footer>
         </>
     );
 }

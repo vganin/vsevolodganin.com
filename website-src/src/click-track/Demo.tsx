@@ -2,6 +2,7 @@ import React from "react";
 import {Box, Button, ToggleButton, ToggleButtonGroup, Typography} from "@mui/material";
 import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import {focusRing, glowText, pillButton} from "../style";
 import type {Sound} from "./ClickPlayer";
 import {cueDurations, cues, songName} from "./song";
 import type {Demo} from "./useDemo";
@@ -16,8 +17,6 @@ const sounds: { value: Sound; label: string }[] = [
 const slowest = Math.min(...cues.map(cue => cue.bpm));
 const fastest = Math.max(...cues.map(cue => cue.bpm));
 const tempoLevel = (bpm: number) => 0.4 + 0.6 * (bpm - slowest) / (fastest - slowest);
-
-const focusRing = {outline: "3px solid #FFFFFF", outlineOffset: "3px"};
 
 export function DemoControls({demo}: { demo: Demo }) {
     const {beat, isPlaying} = demo;
@@ -45,7 +44,7 @@ export function DemoControls({demo}: { demo: Demo }) {
                         {cue.bpm}
                     </Typography>
                 </Box>
-                <Box sx={{textAlign: "right", pb: 1, color: "#F6DCD9", fontVariantNumeric: "tabular-nums"}}>
+                <Box sx={{textAlign: "right", pb: 1, color: glowText, fontVariantNumeric: "tabular-nums"}}>
                     <Typography>BPM in {cue.beatsPerBar}/{cue.noteValue}</Typography>
                     <Typography>Bar {beat.bar + 1} of {cue.bars}</Typography>
                     <Typography>
@@ -58,16 +57,7 @@ export function DemoControls({demo}: { demo: Demo }) {
                 onClick={demo.toggle}
                 startIcon={isPlaying ? <PauseIcon/> : <PlayArrowIcon/>}
                 fullWidth
-                sx={{
-                    mt: 2.5,
-                    py: 1.5,
-                    fontSize: "1.0625rem",
-                    borderRadius: 999,
-                    bgcolor: "#FFFFFF",
-                    color: "#3A0F0D",
-                    "&:hover": {bgcolor: "#F6DCD9"},
-                    "&.Mui-focusVisible": focusRing,
-                }}
+                sx={{...pillButton, mt: 2.5}}
             >
                 {isPlaying ? "Pause" : "Play this click track"}
             </Button>
@@ -84,7 +74,7 @@ export function DemoControls({demo}: { demo: Demo }) {
                     "& .MuiToggleButton-root": {
                         border: 0,
                         borderRadius: 999,
-                        color: "#F6DCD9",
+                        color: glowText,
                         fontSize: "0.9375rem",
                         fontWeight: 500,
                         whiteSpace: "nowrap",
@@ -96,7 +86,7 @@ export function DemoControls({demo}: { demo: Demo }) {
                 {sounds.map(({value, label}) => <ToggleButton key={value} value={value}>{label}</ToggleButton>)}
             </ToggleButtonGroup>
 
-            <Typography role="status" sx={{color: "#F6DCD9", "&:not(:empty)": {mt: 1.5}}}>
+            <Typography role="status" sx={{color: glowText, "&:not(:empty)": {mt: 1.5}}}>
                 {demo.hasFailed ? "The sounds didn’t load. Check your connection and press play again." : ""}
             </Typography>
         </Box>

@@ -1,9 +1,11 @@
 import React from "react";
 import Head from 'next/head';
-import {Box, GlobalStyles, Link, Typography} from "@mui/material";
+import {Box, Link, Typography} from "@mui/material";
+import {Footer} from "../../src/Footer";
 import {appStoreUrl, googlePlayUrl, StoreBadge} from "../../src/StoreBadge";
 import {DemoControls, DemoStrip} from "../../src/click-track/Demo";
 import {useDemo} from "../../src/click-track/useDemo";
+import {bodyText, container, glow, heroText, heroTitle, itemTitle, sectionTitle} from "../../src/style";
 
 const siteUrl = "https://vsevolodganin.com";
 const pageUrl = `${siteUrl}/click-track/`;
@@ -11,9 +13,6 @@ const sourceUrl = "https://github.com/vganin/click-track";
 const contactEmail = "contact@vsevolodganin.com";
 const pageTitle = "Click Track: a metronome that follows your song";
 const pageDescription = "Build a click track with a tempo and time signature for every section of your song, play it live or export it as audio. Free metronome app with no ads.";
-
-const pageBackground = "#150A0A";
-const softText = "#D8C3C1";
 
 const steps = [
     {
@@ -109,11 +108,6 @@ function Screen(props: { name: string; alt: string }) {
     );
 }
 
-const container = {maxWidth: 1200, mx: "auto", px: {xs: 3, md: 5}};
-const sectionTitle = {fontSize: {xs: "2rem", md: "3rem"}, lineHeight: 1.1, textWrap: "balance"};
-const itemTitle = {fontSize: "1.375rem", lineHeight: 1.3, fontWeight: 600};
-const bodyText = {fontSize: "1.0625rem", lineHeight: 1.6, color: softText, textWrap: "pretty"};
-
 export default function ClickTrack() {
     const demo = useDemo();
 
@@ -135,8 +129,6 @@ export default function ClickTrack() {
                 <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(appJsonLd)}}/>
             </Head>
 
-            <GlobalStyles styles={{body: {backgroundColor: pageBackground, backgroundImage: "none"}}}/>
-
             <Box component="main">
                 <Box
                     component="section"
@@ -148,7 +140,7 @@ export default function ClickTrack() {
                         justifyContent: "space-between",
                         gap: {xs: 6, md: 7},
                         pt: {xs: 4, md: 5},
-                        background: "radial-gradient(110% 95% at 50% 108%, #B3302A 0, #7A1F1B 34%, #3A100E 72%, #1E0808 100%)",
+                        background: glow,
                     }}
                 >
                     <Box sx={{...container, width: "100%", display: "flex", alignItems: "center", gap: 1.5}}>
@@ -168,10 +160,10 @@ export default function ClickTrack() {
                         }}
                     >
                         <Box>
-                            <Typography id="title" variant="h1" sx={{fontSize: "clamp(2.75rem, 6.2vw, 5.25rem)", lineHeight: 1, letterSpacing: "-0.04em", textWrap: "balance"}}>
+                            <Typography id="title" variant="h1" sx={heroTitle}>
                                 A metronome that follows your song
                             </Typography>
-                            <Typography sx={{fontSize: {xs: "1.125rem", md: "1.25rem"}, lineHeight: 1.5, color: "#F6DCD9", mt: 3, mb: 4, maxWidth: 520, textWrap: "pretty"}}>
+                            <Typography sx={{...heroText, mt: 3, mb: 4, maxWidth: 520}}>
                                 Songs change tempo, and most metronomes don’t. Give every section its own tempo and time signature, and the click changes where the music does.
                             </Typography>
                             <Stores/>
@@ -272,11 +264,11 @@ export default function ClickTrack() {
                 </Box>
             </Box>
 
-            <Box component="footer" sx={{...container, pb: 5, display: "flex", flexWrap: "wrap", columnGap: 4, rowGap: 1.5, "& a": {color: softText}}}>
+            <Footer>
                 <Link href={sourceUrl} target="_blank" rel="noopener noreferrer" underline="hover">Source code</Link>
                 <Link href="/click-track/privacy/" underline="hover">Privacy policy</Link>
                 <Link href={`mailto:${contactEmail}`} underline="hover">{contactEmail}</Link>
-            </Box>
+            </Footer>
         </>
     );
 }
