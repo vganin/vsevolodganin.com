@@ -18,7 +18,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stack: [home, cloud]
+        include:
+          - stack: home
+            caddyfile: Caddyfile
+          - stack: cloud
+            caddyfile: caddy/Caddyfile
     defaults:
       run:
         working-directory: docker-infra/${{ matrix.stack }}
@@ -60,7 +64,7 @@ jobs:
       - name: Validate Caddyfile
         run: |
           docker run --rm \
-            -v "$PWD/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -v "$PWD/${{ matrix.caddyfile }}:/etc/caddy/Caddyfile:ro" \
             "${{ steps.images.outputs.caddy }}" \
             caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 
