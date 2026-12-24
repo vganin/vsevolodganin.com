@@ -125,6 +125,10 @@ ai.vsevolodganin.com {
 	reverse_proxy open-webui:8080
 }
 
+photos.vsevolodganin.com {
+	reverse_proxy immich-server:2283
+}
+
 obsidian.vsevolodganin.com {
 	reverse_proxy obsidian-livesync:5984
 }

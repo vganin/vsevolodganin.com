@@ -10,6 +10,12 @@ updates:
       beszel:
         patterns:
           - "henrygd/beszel*"
+      immich:
+        patterns:
+          - "*immich-app/immich-*"
+    ignore:
+      # Change it only as Immich's release notes say: a new major needs a data migration
+      - dependency-name: "*immich-app/postgres"
   - package-ecosystem: "docker-compose"
     directory: "/docker-infra/cloud"
     schedule:
