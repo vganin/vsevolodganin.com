@@ -1,0 +1,151 @@
+{
+	email vsevolod.ganin@gmail.com
+}
+
+auth.vsevolodganin.com {
+	reverse_proxy authentik-server:9000
+}
+
+beszel.vsevolodganin.com {
+	reverse_proxy beszel:8090
+}
+
+filebrowser.vsevolodganin.com {
+	route {
+		request_header -Remote-User
+
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		forward_auth authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username>Remote-User
+		}
+
+		reverse_proxy filebrowser:80
+	}
+}
+
+music.vsevolodganin.com {
+	route {
+		request_header -Remote-User
+
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		@sso not path /rest/* /share/*
+		forward_auth @sso authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username>Remote-User
+		}
+
+		reverse_proxy unix//run/navidrome/navidrome.sock
+	}
+}
+
+plex.vsevolodganin.com {
+	reverse_proxy host.docker.internal:32400
+}
+
+torrent.vsevolodganin.com {
+	route {
+		request_header -Remote-User
+
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		forward_auth authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username>Remote-User
+		}
+
+		reverse_proxy qbittorrent:8080
+	}
+}
+
+lidarr.vsevolodganin.com {
+	route {
+		request_header -Remote-User
+
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		@sso not path /api/* /feed/*
+		forward_auth @sso authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username>Remote-User
+		}
+
+		reverse_proxy lidarr:8686
+	}
+}
+
+slsk.vsevolodganin.com {
+	route {
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		forward_auth authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+		}
+
+		reverse_proxy slskd:5030
+	}
+}
+
+pyload.vsevolodganin.com {
+	route {
+		request_header -Remote-User
+
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		forward_auth authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username>Remote-User
+		}
+
+		reverse_proxy pyload:8000
+	}
+}
+
+beets.vsevolodganin.com {
+	route {
+		request_header -Remote-User
+
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		forward_auth authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username>Remote-User
+		}
+
+		@socketio path /socket.io/*
+		reverse_proxy @socketio beets-flask:5001
+
+		reverse_proxy beets-flask:5001
+	}
+}
+
+ai.vsevolodganin.com {
+	reverse_proxy open-webui:8080
+}
+
+photos.vsevolodganin.com {
+	reverse_proxy immich-server:2283
+}
+
+obsidian.vsevolodganin.com {
+	reverse_proxy obsidian-livesync:5984
+}
+
+docker.vsevolodganin.com {
+	route {
+		request_header -Remote-User
+		request_header -Remote-Email
+		request_header -Remote-Name
+
+		reverse_proxy /outpost.goauthentik.io/* authentik-server:9000
+
+		forward_auth authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username>Remote-User X-Authentik-Email>Remote-Email X-Authentik-Name>Remote-Name
+		}
+
+		reverse_proxy dozzle:8080
+	}
+}
