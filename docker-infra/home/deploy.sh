@@ -14,20 +14,7 @@ main() {
   fi
 
   if grep -qx caddy <<<"$services"; then
-    docker compose pull caddy
-    docker compose up -d --no-deps caddy
-
-    local attempt
-    for attempt in {1..10}; do
-      if docker compose exec -T caddy caddy reload --config - --adapter caddyfile < Caddyfile; then
-        break
-      fi
-      if [ "$attempt" = 10 ]; then
-        echo "Caddy reload failed" >&2
-        exit 1
-      fi
-      sleep 1
-    done
+    docker compose exec -T caddy caddy reload --config - --adapter caddyfile < Caddyfile
   fi
 
   docker compose pull $services
