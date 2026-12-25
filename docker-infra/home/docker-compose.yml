@@ -244,12 +244,18 @@ services:
   immich-machine-learning:
     image: ghcr.io/immich-app/immich-machine-learning:v4.0.1
     restart: unless-stopped
+    cpus: 2
+    cpu_shares: 256
     volumes:
       - ${APP_DATA_PATH:?error}/immich/model-cache:/cache
 
   immich-server:
     image: ghcr.io/immich-app/immich-server:v4.0.1
     restart: unless-stopped
+    cpus: 3
+    cpu_shares: 512
+    devices:
+      - /dev/dri:/dev/dri
     command:
       - export IMMICH_CONFIG_OAUTH_CLIENT_SECRET="$$(cat /run/secrets/immich-oidc-client-secret)" && exec start.sh
     environment:
@@ -269,6 +275,11 @@ services:
       IMMICH_CONFIG_OAUTH_CLIENT_ID: immich
       IMMICH_CONFIG_OAUTH_ISSUER_URL: https://auth.vsevolodganin.com/application/o/immich/
       IMMICH_CONFIG_OAUTH_SCOPE: openid email profile immich
+      IMMICH_CONFIG_FFMPEG_ACCEL: qsv
+      IMMICH_CONFIG_JOB_THUMBNAIL_GENERATION_CONCURRENCY: 1
+      IMMICH_CONFIG_JOB_METADATA_EXTRACTION_CONCURRENCY: 2
+      IMMICH_CONFIG_JOB_FACE_DETECTION_CONCURRENCY: 1
+      IMMICH_CONFIG_JOB_SMART_SEARCH_CONCURRENCY: 1
     volumes:
       - ${HDD_PATH:?error}/photos:/data
       - ${APP_DATA_PATH:?error}/immich/cache:/cache
