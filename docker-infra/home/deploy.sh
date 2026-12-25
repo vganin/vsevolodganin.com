@@ -6,16 +6,17 @@ main() {
 
   git pull --ff-only origin main
 
-  if ! docker compose exec -T caddy cat /etc/caddy/Caddyfile | cmp -s - Caddyfile; then
-    docker compose restart caddy
-  fi
-
   local services
   services=$(docker compose ps --services --status running)
   if [ -z "$services" ]; then
     echo "No running services, skipping container refresh"
     exit 0
   fi
+
+  if grep -qx caddy <<<"$services"; then
+    docker compose exec -T caddy caddy reload --config - --adapter caddyfile < Caddyfile
+  fi
+
   docker compose pull $services
   docker compose up -d --build --no-deps --remove-orphans $services
 
