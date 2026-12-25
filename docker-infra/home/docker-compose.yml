@@ -200,7 +200,7 @@ services:
       - open-webui-oidc-client-secret
 
   obsidian-livesync:
-    image: oleduc/docker-obsidian-livesync-couchdb:1.0.3
+    image: oleduc/docker-obsidian-livesync-couchdb:1.1.0
     restart: unless-stopped
     entrypoint:
       - tini
